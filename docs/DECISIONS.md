@@ -435,3 +435,29 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
   The two other `meta` tests failed on the 0.7.5 baseline run and passed on 0.7.6.
 - **What to watch:** Cones → Waiting Bench (aim: back to at least 80 %) and Cones → first match, by `build_version`.
 - **Build:** `BUILD` 0.7.6. Submit it for review in the console (§91).
+
+## 94. 0.7.7: the first match right after the Waiting Bench, quicker early matches
+
+- **Why:** Playgama funnel by build (Nov 24–30):
+  - 0.7.6 brought Cones → Waiting Bench back to 79 %;
+  - but only 70 % of new players who build the bench go on to play a first match (0.7.5: 71 %, 0.7.3: 80 %);
+  - 10-minute retention is flat at 25–28 % on 0.7.3, 0.7.5 and 0.7.6;
+  - on 0.7.0, 69 % of the players who reached the Cones played a match. Now it's 50–56 %.
+
+  The first match sat five builds after the bench (lane, bench, wall, cone lane, bus).
+- **Change** (taken from the unpublished 0.8.x line, §90 "not ported", and narrowed to the bench):
+  - The Team Bus pad (`p_match`, $85) needs only the Dribble Cones (was Cone Lane 2).
+  - The tutorial line is now Cones → Waiting Bench → **Team Bus → first match** → Shooting Lane 2 → Team Bench → Passing Wall → Cone Lane 2 → Ball Boy. The bench stays first because it's cheap ($30) and adds waiting seats, so fees keep coming in while the player saves for the bus.
+  - The gap after each of the first 5 matches is `match.earlyInterval` 100 s. After that it's `match.interval` 150 s (was 180 s).
+- **Result:**
+  - Real build, guided bot at 390×844: bench at 0:39, Team Bus at 1:04, kick-off at 1:06. The rest of the line ends at 1:47, as before (§86).
+  - Unit test (guided bot): first match at 0:59.
+  - The tutorial step count is unchanged (16), and `tut_*` event names are unchanged, so the funnel stays comparable by `build_version`.
+- **Economy bot:** all checks pass after one change. Match cash comes in more often early, so in one of the ten focused runs the Training Ground opened at 5:53 (was 10:29); the other runs barely moved. The focused-bot floor for that check is now 5:30 (was 7:00), the same as 0.8.x did. Only about 1 in 4 real sessions reaches minute 10. The distracted bot's range (7:00–18:00) is unchanged.
+- **Tests:**
+  - Unit `the first match comes right after the Waiting Bench` (order, and first match under 150 s).
+  - m2 `the gap between matches widens after the early ones`.
+  - The guide test bot now steers to the first path waypoint it hasn't reached. On the new route it came to the Team Bench from Shooting Lane 2, and skipping a waypoint cut a corner into an obstacle; the game itself was fine.
+  - e2e: the same 10 pre-existing failures as 0.7.6 (§93), and nothing new.
+- **What to watch:** Waiting Bench → first match (aim: 80 %+), new players reaching a first match (0.7.6: 43 %), still playing at 10 minutes (0.7.6: 25 %), interstitials per session.
+- **Build:** `BUILD` 0.7.7. It also serves as the version bump YouTube review needs after 0.7.6's direct update (§91).

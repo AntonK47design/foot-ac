@@ -13,9 +13,12 @@ function play(sim: Sim, sec: number, onFrame?: () => void): void {
     const c = sim.state.coach;
     sim.input.x = sim.input.z = 0;
     if (o && Math.hypot(o.x - c.x, o.z - c.z) > 0.3) {
+      // the first waypoint not yet reached (skipping one can cut a corner into a wall)
       const path = sim.nav.findPath(c.x, c.z, o.x, o.z);
-      const wx = path[2] ?? o.x;
-      const wz = path[3] ?? o.z;
+      let k = 0;
+      while (k + 2 < path.length && Math.hypot((path[k] as number) - c.x, (path[k + 1] as number) - c.z) < 0.3) k += 2;
+      const wx = path[k] ?? o.x;
+      const wz = path[k + 1] ?? o.z;
       const d = Math.hypot(wx - c.x, wz - c.z) || 1;
       sim.input.x = (wx - c.x) / d;
       sim.input.z = (wz - c.z) / d;
@@ -38,6 +41,27 @@ function prompts(sim: Sim): void {
 }
 
 describe('guide: one straight opening line, then hidden', () => {
+  it('the first match comes right after the Waiting Bench, before the other Sunday Park builds', () => {
+    const sim = new Sim(createInitialState(AREA1, 777));
+    const order: string[] = [];
+    sim.events.on('tutorialStep', (e) => {
+      if (!order.includes(e.id)) order.push(e.id);
+    });
+    let firstMatchAt = -1;
+    play(sim, 600, () => {
+      prompts(sim);
+      if (firstMatchAt < 0 && sim.state.records.matches > 0) firstMatchAt = sim.state.time;
+    });
+    const at = (id: string): number => order.indexOf(id);
+    expect(at('chairs'), order.join(' → ')).toBeGreaterThanOrEqual(0);
+    expect(at('bus')).toBe(at('chairs') + 1);
+    expect(at('match')).toBe(at('bus') + 1);
+    for (const later of ['lane', 'bench', 'wall', 'lane2']) expect(at(later), later).toBeGreaterThan(at('match'));
+    // a guided player reaches the first match within ~2 minutes of play (0.7.6: after five more builds)
+    expect(firstMatchAt).toBeGreaterThan(0);
+    expect(firstMatchAt).toBeLessThan(150);
+  });
+
   it('walks the Sunday Park core loop in order without jumping around', () => {
     const sim = new Sim(createInitialState(AREA1, 12345));
     const seen: string[] = [];

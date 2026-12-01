@@ -72,10 +72,8 @@ export const TUTORIAL: TutorialStep[] = [
   },
   // ── Sunday Park: grow the academy, one build at a time
   build('chairs', 'p_chairs2', 'tut.chairs'),
-  build('lane', 'p_goal_l2', 'tut.lane'),
-  build('bench', 'p_bench'),
-  build('wall', 'p_wall', 'tut.wall'),
-  build('lane2', 'p_cones_l2', 'tut.lane'),
+  // the first match comes right after the Waiting Bench (DECISIONS §94): 0.7.x lost ~3 in 10 new players between the
+  // bench and a match that sat five builds further down the line
   build('bus', 'p_match', 'tut.bus'),
   {
     id: 'match',
@@ -86,6 +84,10 @@ export const TUTORIAL: TutorialStep[] = [
       return { key: 'tut.match', icon: 'pitch', x: K.x, z: K.z, targetId: 'kickoff', radius: BALANCE.match.kickoffRadius };
     },
   },
+  build('lane', 'p_goal_l2', 'tut.lane'),
+  build('bench', 'p_bench'),
+  build('wall', 'p_wall', 'tut.wall'),
+  build('lane2', 'p_cones_l2', 'tut.lane'),
   build('ballboy', 'p_ballboy', 'tut.ballboy'),
   // ── feature intros (each shown once, when it first matters)
   {

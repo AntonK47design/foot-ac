@@ -170,6 +170,19 @@ describe('M2: matches and league', () => {
     sim.startMatch();
     sim.finishCurrentMatch();
     expect(sim.matchAvailable()).toBe(false);
+    // a new academy's first matches come quicker
+    expect(sim.matchCountdown()).toBeCloseTo(BALANCE.match.earlyInterval, 0);
+  });
+
+  it('the gap between matches widens after the early ones', () => {
+    const sim = new Sim(createInitialState(undefined, 4));
+    sim.unlockPad(sim.world.pads.get('p_match')!);
+    for (let i = 0; i <= BALANCE.match.earlyMatches; i++) {
+      sim.state.matchNextAt = sim.state.time;
+      sim.startMatch();
+      sim.finishCurrentMatch();
+    }
+    expect(sim.state.records.matches).toBe(BALANCE.match.earlyMatches + 1);
     expect(sim.matchCountdown()).toBeCloseTo(BALANCE.match.interval, 0);
   });
 });
