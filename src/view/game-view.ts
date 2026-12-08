@@ -1159,7 +1159,7 @@ export class GameView {
       this.reserveAt = this.time + RESERVE_EVERY;
       const band = this.hud.bandBottom();
       this.labels.topReserve = band + RESERVE_PAD;
-      this.hud.placeBelowBand(band);
+      this.hud.placeToasts();
     }
     this.updateArrow(cx, cz);
     this.fx.update(dt, this.time);

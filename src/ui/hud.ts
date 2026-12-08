@@ -18,6 +18,9 @@ interface ToastEntry {
 const TOAST_MERGE_MS = 1200;
 const TOAST_MAX_LINES = 3;
 const TOAST_STALE_MS = 5000;
+/** Toasts keep this far (px) from a top widget beside them, and narrow their column to no less than 2 × MIN_HALF. */
+const TOAST_SIDE_GAP = 8;
+const TOAST_MIN_HALF = 140;
 const KIND_RANK: Record<ToastKind, number> = { info: 0, good: 1, gold: 2 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?: HTMLElement, html?: string): HTMLElementTagNameMap[K] {
@@ -119,8 +122,29 @@ export class Hud {
     return y;
   }
 
-  /** Toasts sit just below the measured HUD band (a two-line objective pill used to overlap them). */
-  placeBelowBand(y: number): void {
+  /**
+   * Toasts sit just below whatever of the top HUD shares their column: the star bar, or the objective pill when it is
+   * centred (portrait phones). A pill in the top-right corner no longer pushes them down to mid-screen on short
+   * windows such as a YouTube Playables embed (DECISIONS §95).
+   */
+  placeToasts(): void {
+    const vw = this.root.clientWidth;
+    const mid = vw / 2;
+    // widest the toasts' column can be (CSS: min(92vw, 520px)), narrowed so it stays clear of side widgets
+    let half = Math.min(vw * 0.46, 260);
+    let y = 0;
+    for (const el of this.root.querySelectorAll<HTMLElement>('.hud-tl, .hud-tc, .hud-tr, .objective')) {
+      if (el.classList.contains('hidden') || el.offsetHeight === 0) continue;
+      const r = el.getBoundingClientRect();
+      const bottom = (el.offsetParent?.getBoundingClientRect().top ?? 0) + el.offsetTop + el.offsetHeight;
+      // a widget beside the middle narrows the column when the column stays readable; else the toasts go below it
+      const room = r.left >= mid ? r.left - mid - TOAST_SIDE_GAP : r.right <= mid ? mid - r.right - TOAST_SIDE_GAP : -1;
+      if (room >= half) continue;
+      if (room >= TOAST_MIN_HALF) half = room;
+      else if (bottom > y) y = bottom;
+    }
+    const width = Math.floor(half * 2) + 'px';
+    if (this.toasts.style.width !== width) this.toasts.style.width = width;
     const top = Math.round(y + 6) + 'px';
     if (this.toasts.style.top !== top) this.toasts.style.top = top;
   }

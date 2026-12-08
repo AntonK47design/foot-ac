@@ -461,3 +461,18 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
   - e2e: the same 10 pre-existing failures as 0.7.6 (§93), and nothing new.
 - **What to watch:** Waiting Bench → first match (aim: 80 %+), new players reaching a first match (0.7.6: 43 %), still playing at 10 minutes (0.7.6: 25 %), interstitials per session.
 - **Build:** `BUILD` 0.7.7. It also serves as the version bump YouTube review needs after 0.7.6's direct update (§91).
+
+## 95. 0.7.7: toasts stay at the top beside a corner objective pill
+
+- **Why:** On YouTube Playables (an iPad in landscape, a game window of about 956×498), "Academy level 4!" and "Daily Quests unlocked!" showed in the middle of the screen and covered the play. Toasts were placed below the whole top HUD band. That band includes the objective pill, which sits in the top-right corner on landscape screens. On short windows "below the pill" is mid-screen.
+- **Change:** `Hud.placeToasts()` replaces `placeBelowBand(y)`. Only widgets in the toasts' column push them down: the star bar, and the objective pill when it is centred (portrait phones). A widget beside the middle narrows the toast column instead, as long as the column stays at least 280 px (`TOAST_MIN_HALF`), with 8 px clearance. `bandBottom()` (the world-label reserve) is unchanged.
+- **Result** (top of the toasts, with the "Collect cash" pill showing):
+
+  | Size | Before | After |
+  |---|---|---|
+  | 956×498 | 110 px | 40 px |
+  | 844×390 | 108 px | 39 px |
+  | 800×450 | 108 px | 39 px |
+  | 1280×720 | — | 50 px, directly under the star bar |
+  | 390×844 | 183 px | 183 px, unchanged, still below the centred pill |
+- **Tests:** check, test, sim and size pass. e2e: 9 failures, all on the §93 list of failures that were already there. Nothing new, and the HUD-overlap layout tests pass.
