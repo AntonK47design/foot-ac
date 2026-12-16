@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PlaygamaAdapter } from '../../src/platform/playgama';
+import { PlaygamaAdapter, REWARDED_FALLBACK, type PGBridge } from '../../src/platform/playgama';
 import { MockAdapter } from '../../src/platform/mock';
 import { Platform } from '../../src/platform/platform';
 import { Ads, parsePlacements, type AdsHost } from '../../src/ui/ads';
@@ -64,6 +64,20 @@ describe('Playgama Bridge adapter', () => {
     f.advertisement.emit('interstitial_state_changed', 'failed');
     expect(await failed).toEqual({ ok: false, code: 'unfilled' });
     expect(f.advertisement.shown).toEqual(['rewarded', 'rewarded', 'interstitial']);
+  });
+
+  it('names the rewarded placement (YouTube Playables needs a reward id)', async () => {
+    const f = fakeBridge();
+    const ids: (string | null | undefined)[] = [];
+    f.advertisement.showRewarded = (id?: string | null) => void ids.push(id);
+    const a = new PlaygamaAdapter(f.bridge, () => undefined);
+    const p = a.requestAd('rewarded', () => undefined, 'results');
+    f.advertisement.emit('rewarded_state_changed', 'closed');
+    await p;
+    const q = a.requestAd('rewarded', () => undefined);
+    f.advertisement.emit('rewarded_state_changed', 'closed');
+    await q;
+    expect(ids).toEqual(['results', REWARDED_FALLBACK]);
   });
 
   it('resolves an interstitial on close', async () => {

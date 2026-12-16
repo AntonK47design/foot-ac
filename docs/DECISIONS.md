@@ -476,3 +476,8 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
   | 1280×720 | — | 50 px, directly under the star bar |
   | 390×844 | 183 px | 183 px, unchanged, still below the centred pill |
 - **Tests:** check, test, sim and size pass. e2e: 9 failures, all on the §93 list of failures that were already there. Nothing new, and the HUD-overlap layout tests pass.
+
+## 96. Rewarded ads on YouTube Playables (via Playgama Bridge)
+- **Bug:** rewarded ads always failed on YouTube. Bridge passes the rewarded placement straight to `ytgame.ads.requestRewardedAd(id)`, and we called `showRewarded()` without one, so YouTube got no reward id and the ad failed (toast "ad unavailable").
+- **Fix:** every rewarded ad now names its placement (`welcome`, `daily`, `office`, `results`, `scout`), with `reward` as the fallback in code and as `advertisement.rewarded.placementFallback` in `playgama-bridge-config.json`.
+- **Also:** the config key for Bridge's ad error popup is `useAdvertisementErrorPopup` (we had `useBuiltInErrorPopup`, which Bridge ignores). It is off, so a failed ad reports `failed` to us right away instead of Bridge's own popup.

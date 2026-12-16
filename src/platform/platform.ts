@@ -231,13 +231,13 @@ export class Platform {
   }
 
   /** Requests an ad. Never resolves with a reward unless adFinished fired. */
-  async requestAd(type: AdType, onStarted: () => void): Promise<AdResult> {
+  async requestAd(type: AdType, onStarted: () => void, placement?: string): Promise<AdResult> {
     if (!this.adsEnabled) return { ok: false, code: 'adsDisabledBasicLaunch' };
     if (this.adInFlight) return { ok: false, code: 'other' };
     this.adInFlight = true;
     this.record(`requestAd ${type}`);
     try {
-      const r = await this.adapter.requestAd(type, onStarted);
+      const r = await this.adapter.requestAd(type, onStarted, placement);
       if (!r.ok && r.code === 'adsDisabledBasicLaunch') this.adsEnabled = false;
       this.record(r.ok ? `ad ${type} finished` : `ad ${type} error ${r.code}`);
       return r;

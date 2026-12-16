@@ -31,7 +31,8 @@ export interface PlatformAdapter {
   dataGet(key: string): string | null;
   dataSet(key: string, value: string): void;
   dataRemove(key: string): void;
-  requestAd(type: AdType, onStarted: () => void): Promise<AdResult>;
+  /** `placement` names the reward (e.g. `results`): YouTube Playables needs one for every rewarded ad. */
+  requestAd(type: AdType, onStarted: () => void, placement?: string): Promise<AdResult>;
   hasAdblock(): Promise<boolean>;
   isAccountAvailable(): boolean;
   getUser(): Promise<PlatformUser | null>;
