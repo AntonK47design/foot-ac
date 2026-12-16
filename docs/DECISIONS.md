@@ -292,3 +292,8 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
 - **New mode:** `compose-cover.ts --wide` writes the covers to `store/v3/`.
   - The landscape cover shows the whole image, with the logo in the sky on the right.
   - The square and portrait covers are strips through the coach. The art is pushed down and the sky continued above it, so the logo sits at the top without covering the face, the pointing hand or the cash.
+
+## Rewarded ads on YouTube Playables (via Playgama Bridge)
+- **Bug:** rewarded ads always failed on YouTube. Bridge passes the rewarded placement straight to `ytgame.ads.requestRewardedAd(id)`, and we called `showRewarded()` without one, so YouTube got no reward id and the ad failed (toast "ad unavailable").
+- **Fix:** every rewarded ad now names its placement (`welcome`, `daily`, `office`, `results`, `scout`), with `reward` as the fallback in code and as `advertisement.rewarded.placementFallback` in `playgama-bridge-config.json`.
+- **Also:** the config key for Bridge's ad error popup is `useAdvertisementErrorPopup` (we had `useBuiltInErrorPopup`, which Bridge ignores). It is off, so a failed ad reports `failed` to us right away instead of Bridge's own popup.

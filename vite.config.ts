@@ -7,11 +7,15 @@ const SDK_SCRIPT: Record<string, string> = {
   playgama: 'https://bridge.playgama.com/v2/stable/playgama-bridge.js',
 };
 
-/** Playgama Bridge reads this next to index.html: no Bridge splash (no splash at all, §2), our own ad UI, Bridge analytics on (the only analytics we use there). */
+/**
+ * Playgama Bridge reads this next to index.html: no Bridge splash (no splash at all, §2), our own ad UI
+ * (no Bridge error popup), Bridge analytics on (the only analytics we use there). Rewarded ads always carry
+ * a placement id: YouTube Playables rejects a rewarded ad without one.
+ */
 const PLAYGAMA_CONFIG = {
   disableLoadingLogo: true,
   sendAnalyticsEvents: true,
-  advertisement: { useBuiltInErrorPopup: false },
+  advertisement: { useAdvertisementErrorPopup: false, rewarded: { placementFallback: 'reward' } },
 };
 
 function html(platform: string): Plugin {

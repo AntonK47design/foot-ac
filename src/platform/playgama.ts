@@ -58,6 +58,8 @@ export function getBridge(): PGBridge | undefined {
 
 /** Ads that don't report back within this long are treated as failed (never a stuck, paused game). */
 const AD_TIMEOUT_MS = 90_000;
+/** Rewarded placement id when the caller names none (also Bridge's `placementFallback`, see vite.config.ts). */
+export const REWARDED_FALLBACK = 'reward';
 
 export class PlaygamaAdapter implements PlatformAdapter {
   readonly kind = 'playgama' as const;
@@ -162,7 +164,7 @@ export class PlaygamaAdapter implements PlatformAdapter {
     });
   }
 
-  requestAd(type: AdType, onStarted: () => void): Promise<AdResult> {
+  requestAd(type: AdType, onStarted: () => void, placement?: string): Promise<AdResult> {
     if (this.adResolve) return Promise.resolve({ ok: false, code: 'other' });
     return new Promise<AdResult>((resolve) => {
       this.adResolve = resolve;
@@ -174,7 +176,8 @@ export class PlaygamaAdapter implements PlatformAdapter {
         const ad = this.bridge.advertisement;
         if (type === 'rewarded') {
           if (!ad.isRewardedSupported) return this.finishAd({ ok: false, code: 'unfilled' });
-          ad.showRewarded();
+          // YouTube Playables passes this on as the reward id and fails a rewarded ad without one
+          ad.showRewarded(placement ?? REWARDED_FALLBACK);
         } else {
           if (!ad.isInterstitialSupported) return this.finishAd({ ok: false, code: 'unfilled' });
           ad.showInterstitial();

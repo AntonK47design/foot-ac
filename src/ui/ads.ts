@@ -108,7 +108,7 @@ export class Ads {
     this.host.setBlocked(true);
     let r;
     try {
-      r = await this.platform.requestAd('rewarded', () => this.host.setMuted(true));
+      r = await this.platform.requestAd('rewarded', () => this.host.setMuted(true), p);
     } finally {
       this.host.setMuted(false);
       this.host.setBlocked(false);
