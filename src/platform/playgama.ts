@@ -1,5 +1,4 @@
 import type { AdResult, AdType, DeviceType, GameContext, PlatformAdapter, PlatformUser } from './types';
-import { safeStorage } from './storage';
 import { guessDeviceType } from './mock';
 
 /*
@@ -58,6 +57,12 @@ export function getBridge(): PGBridge | undefined {
 
 /** Ads that don't report back within this long are treated as failed (never a stuck, paused game). */
 const AD_TIMEOUT_MS = 90_000;
+/**
+ * An ad that hasn't opened within this long counts as unfilled. Some Bridge platforms (Xiaomi's ad break
+ * API: notReady, timeout, error) report no state at all for an ad that never comes, which would otherwise
+ * keep the game blocked for the full AD_TIMEOUT_MS.
+ */
+const AD_OPEN_TIMEOUT_MS = 8_000;
 /** Rewarded placement id when the caller names none (also Bridge's `placementFallback`, see vite.config.ts). */
 export const REWARDED_FALLBACK = 'reward';
 
@@ -70,6 +75,7 @@ export class PlaygamaAdapter implements PlatformAdapter {
   private rewarded = false;
   private adStarted: (() => void) | null = null;
   private adTimer: ReturnType<typeof setTimeout> | null = null;
+  private adOpenTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly bridge: PGBridge,
@@ -95,20 +101,17 @@ export class PlaygamaAdapter implements PlatformAdapter {
     });
   }
 
-  /** Reads `keys` from Bridge storage into the sync cache (the game reads saves synchronously). */
+  /**
+   * Reads `keys` from Bridge storage into the sync cache (the game reads saves synchronously).
+   * Saves go only through Bridge storage (Playgama rule 3.2.1: no localStorage of our own).
+   */
   async preload(keys: string[]): Promise<void> {
     for (const k of keys) {
       try {
         const v = await this.bridge.storage.get(k, false);
         if (typeof v === 'string' && v.length) this.cache.set(k, v);
-        else {
-          const local = safeStorage.get('wk_' + k);
-          if (local) this.cache.set(k, local);
-        }
       } catch (e) {
         this.log(`bridge storage.get ${k} failed: ${String(e)}`);
-        const local = safeStorage.get('wk_' + k);
-        if (local) this.cache.set(k, local);
       }
     }
   }
@@ -146,19 +149,17 @@ export class PlaygamaAdapter implements PlatformAdapter {
     this.guard('pause_state_changed', () => this.bridge.platform.on('pause_state_changed', (paused) => fn(paused === true)));
   }
   dataGet(key: string): string | null {
-    return this.cache.get(key) ?? safeStorage.get('wk_' + key);
+    return this.cache.get(key) ?? null;
   }
   dataSet(key: string, value: string): void {
+    // the cache keeps the session going if Bridge storage fails (Bridge falls back to local storage itself)
     this.cache.set(key, value);
-    // local copy first: Bridge storage may be slow or unavailable (it falls back to local storage itself, too)
-    safeStorage.set('wk_' + key, value);
     this.guard('storage.set', () => {
       void this.bridge.storage.set(key, value).catch((e: unknown) => this.log(`bridge storage.set failed: ${String(e)}`));
     });
   }
   dataRemove(key: string): void {
     this.cache.delete(key);
-    safeStorage.remove('wk_' + key);
     this.guard('storage.delete', () => {
       void this.bridge.storage.delete(key).catch(() => undefined);
     });
@@ -172,6 +173,7 @@ export class PlaygamaAdapter implements PlatformAdapter {
       this.rewarded = false;
       this.adStarted = onStarted;
       this.adTimer = setTimeout(() => this.finishAd({ ok: false, code: 'other' }), AD_TIMEOUT_MS);
+      this.adOpenTimer = setTimeout(() => this.finishAd({ ok: false, code: 'unfilled' }), AD_OPEN_TIMEOUT_MS);
       try {
         const ad = this.bridge.advertisement;
         if (type === 'rewarded') {
@@ -192,14 +194,23 @@ export class PlaygamaAdapter implements PlatformAdapter {
   /** Bridge reports ads as state changes: loading → opened → (rewarded) → closed, or failed. */
   private onAdState(type: AdType, state: string): void {
     if (this.adType !== type || !this.adResolve) return;
-    if (state === 'opened') this.adStarted?.();
+    if (state === 'opened') {
+      this.clearOpenTimer();
+      this.adStarted?.();
+    }
     else if (state === 'rewarded') this.rewarded = true;
     else if (state === 'failed') this.finishAd({ ok: false, code: 'unfilled' });
     // a rewarded ad only pays when the platform said "rewarded"; an interstitial just has to close
     else if (state === 'closed') this.finishAd(type === 'rewarded' && !this.rewarded ? { ok: false, code: 'other' } : { ok: true });
   }
 
+  private clearOpenTimer(): void {
+    if (this.adOpenTimer) clearTimeout(this.adOpenTimer);
+    this.adOpenTimer = null;
+  }
+
   private finishAd(r: AdResult): void {
+    this.clearOpenTimer();
     if (this.adTimer) clearTimeout(this.adTimer);
     this.adTimer = null;
     const done = this.adResolve;

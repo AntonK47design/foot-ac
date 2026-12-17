@@ -55,7 +55,10 @@ async function boot(): Promise<void> {
   const loaded = saves.load();
   let settings: Settings = loaded?.settings ?? { ...DEFAULT_SETTINGS };
   const applyLocale = (): void =>
-    setLocale(resolveLocale([settings.language !== 'auto' ? settings.language : undefined, platform.locale(), navigator.language, 'en']));
+    setLocale(
+      // Playgama: the language comes only from the Bridge (rule 3.4.2), never from the browser
+      resolveLocale([settings.language !== 'auto' ? settings.language : undefined, platform.locale(), platform.kind === 'playgama' ? undefined : navigator.language, 'en']),
+    );
   applyLocale();
 
   const sim = new Sim(loaded?.game ?? createInitialState(AREA1, newSeed()), AREA1);

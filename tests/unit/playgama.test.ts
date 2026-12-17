@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PlaygamaAdapter, REWARDED_FALLBACK, type PGBridge } from '../../src/platform/playgama';
 import { MockAdapter } from '../../src/platform/mock';
 import { Platform } from '../../src/platform/platform';
@@ -126,6 +126,41 @@ describe('Playgama Bridge adapter', () => {
     f.advertisement.emit('rewarded_state_changed', 'closed');
     await q;
     expect(ids).toEqual(['results', REWARDED_FALLBACK]);
+  });
+
+  it('gives up on an ad that never opens (no state from the platform)', async () => {
+    vi.useFakeTimers();
+    try {
+      const f = fakeBridge();
+      const a = new PlaygamaAdapter(f.bridge, () => undefined);
+      const p = a.requestAd('rewarded', () => undefined, 'daily');
+      vi.advanceTimersByTime(8_000);
+      expect(await p).toEqual({ ok: false, code: 'unfilled' });
+      // an ad that opened in time is not cut short by the open timeout
+      const q = a.requestAd('rewarded', () => undefined, 'daily');
+      f.advertisement.emit('rewarded_state_changed', 'opened');
+      vi.advanceTimersByTime(30_000);
+      f.advertisement.emit('rewarded_state_changed', 'rewarded');
+      f.advertisement.emit('rewarded_state_changed', 'closed');
+      expect(await q).toEqual({ ok: true });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps saves out of localStorage', async () => {
+    const written: string[] = [];
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: (k: string) => void written.push(k), removeItem: () => undefined });
+    try {
+      const f = fakeBridge();
+      const a = new PlaygamaAdapter(f.bridge, () => undefined);
+      a.dataSet('save', '{"v":3}');
+      expect(a.dataGet('save')).toBe('{"v":3}');
+      a.dataRemove('save');
+      expect(written).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('resolves an interstitial on close', async () => {
