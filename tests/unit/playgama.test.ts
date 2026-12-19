@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PlaygamaAdapter, REWARDED_FALLBACK, type PGBridge } from '../../src/platform/playgama';
+import { PlaygamaAdapter, REWARDED_FALLBACK } from '../../src/platform/playgama';
 import { MockAdapter } from '../../src/platform/mock';
 import { Platform } from '../../src/platform/platform';
 import { Ads, parsePlacements, type AdsHost } from '../../src/ui/ads';

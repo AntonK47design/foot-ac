@@ -179,7 +179,7 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
     - **Adapter** (`platform/playgama.ts`), wrapping `window.bridge`:
       - **Loading:** progress 0→100, then `game_ready` on the first controllable frame.
       - **Gameplay:** `gameplay_started` / `gameplay_stopped` from the same idempotent state machine.
-      - **Saves:** Bridge storage, preloaded once at boot because saves are read synchronously. ~~Every write is also mirrored to localStorage.~~ No longer: see "Lagged and Xiaomi readiness" below.
+      - **Saves:** Bridge storage, preloaded once at boot because saves are read synchronously. ~~Every write is also mirrored to localStorage.~~ No longer: see §97.
       - **Audio and pause:** `audio_state_changed` → mute. `pause_state_changed` → a `platform` blocker: sim paused, input off, gameplay stopped, audio muted.
       - **Ads:** the ad state events. A rewarded ad pays only after `rewarded` + `closed`. `failed` counts as unfilled, and an ad that hangs for 90 s counts as failed.
     - **Fallback:** if the Bridge is missing, blocked, or doesn't initialise in time, the game runs on the mock (local saves, no ads). No soft-lock.
@@ -482,7 +482,16 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
 - **Fix:** every rewarded ad now names its placement (`welcome`, `daily`, `office`, `results`, `scout`), with `reward` as the fallback in code and as `advertisement.rewarded.placementFallback` in `playgama-bridge-config.json`.
 - **Also:** the config key for Bridge's ad error popup is `useAdvertisementErrorPopup` (we had `useBuiltInErrorPopup`, which Bridge ignores). It is off, so a failed ad reports `failed` to us right away instead of Bridge's own popup.
 
-## Lagged and Xiaomi readiness (Playgama Bridge)
+## 97. Lagged and Xiaomi readiness (Playgama Bridge)
 - **Saves:** the Playgama build saves only through Bridge storage, with an in-memory cache for the session. Playgama rule 3.2.1 forbids the game's own localStorage, so the mirror copy is gone. Bridge falls back to local storage by itself.
 - **Language:** on Playgama the language comes only from the Bridge, never from `navigator.language` (rule 3.4.2).
 - **Ads that never open:** Xiaomi's ad break API reports nothing for `notReady`, `timeout` or `error`, so the game sat behind the ad overlay for the full 90 s. An ad that hasn't opened within 8 s now counts as unfilled.
+
+## 98. 0.7.8: one build with all the fixes
+
+- **Why:** The archives from Dec 16 and 17 (`yt-rewarded-fix`, `lagged-xiaomi-fixes`) were built from the Nov 19 line, not from 0.7.6/0.7.7. The Playgama catalog has served that build since Dec 17. It lost:
+  - everything from 0.7.1–0.7.7: long-session leak fixes, the review layout fixes, phone buy tags, the first match after the Waiting Bench with quicker early matches, and toasts at the top;
+  - `build_version` on events (the new sessions report none).
+- **Change:** 0.7.7 plus §96 (YouTube rewarded placement ids) and §97 (Bridge-only saves and language, and giving up on ads that never open). `BUILD` 0.7.8.
+- **Tests:** check, test (103), sim and size pass. e2e: 10 failures, all on the §93 list. Nothing new.
+- **What to watch:** interstitials per session that reaches 5 minutes (Dec 4–12: 2.8; Dec 13–18: 1.4), the share of those sessions with an ad (80 % → 39 %), and `build_version` coverage.
