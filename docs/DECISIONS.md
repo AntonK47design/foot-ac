@@ -495,3 +495,8 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
 - **Change:** 0.7.7 plus §96 (YouTube rewarded placement ids) and §97 (Bridge-only saves and language, and giving up on ads that never open). `BUILD` 0.7.8.
 - **Tests:** check, test (103), sim and size pass. e2e: 10 failures, all on the §93 list. Nothing new.
 - **What to watch:** interstitials per session that reaches 5 minutes (Dec 4–12: 2.8; Dec 13–18: 1.4), the share of those sessions with an ad (80 % → 39 %), and `build_version` coverage.
+
+## 99. 0.7.9 = 0.7.8 with a new version number, for YouTube review
+
+- Same as §91: 0.7.8 went live in the Playgama catalog through the direct update, which never reaches YouTube. Afterwards the console refuses a review submit of the same build ("Nothing has changed since the last submitted version").
+- 0.7.9 is 0.7.8 with `BUILD` raised, so the console can submit it for review (YouTube included).
