@@ -500,3 +500,7 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
 
 - Same as §91: 0.7.8 went live in the Playgama catalog through the direct update, which never reaches YouTube. Afterwards the console refuses a review submit of the same build ("Nothing has changed since the last submitted version").
 - 0.7.9 is 0.7.8 with `BUILD` raised, so the console can submit it for review (YouTube included).
+
+## 100. 0.7.10 = 0.7.9 with a new version number
+
+- 0.7.9 was submitted for review on Dec 20, but the console offered the update only for Playgama and Lagged, not YouTube. 0.7.10 is the same build with `BUILD` raised, so it can be submitted again.
