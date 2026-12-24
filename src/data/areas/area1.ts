@@ -292,9 +292,11 @@ export const AREA1: AreaDef = {
     { id: 'p_crate', area: 1, pos: { x: 5.5, z: 1.65 }, cost: 10, stars: 1, xp: 8, requires: [], unlock: { type: 'object', id: 'ball_crate' }, icon: 'ball', nameKey: 'obj.ball_crate', major: true },
     { id: 'p_goal', area: 1, pos: { x: -2.6, z: -4.3 }, cost: 20, stars: 2, xp: 10, requires: ['p_crate'], unlock: { type: 'station', id: 'shooting_goal' }, icon: 'goal', nameKey: 'station.shooting_goal', major: true },
     { id: 'p_cones', area: 1, pos: { x: 4.5, z: -4.2 }, cost: 20, stars: 2, xp: 10, requires: ['p_goal'], unlock: { type: 'station', id: 'dribble_cones' }, icon: 'cones', nameKey: 'station.dribble_cones', major: true },
-    { id: 'p_chairs2', area: 1, pos: { x: -14.4, z: -4.05 }, cost: 30, stars: 1, xp: 8, requires: ['p_goal'], unlock: { type: 'object', id: 'chairs_2' }, icon: 'chair', nameKey: 'obj.chairs' },
-    { id: 'p_goal_l2', area: 1, pos: { x: 2.0, z: -6.4 }, cost: 40, stars: 1, xp: 8, requires: ['p_cones'], unlock: { type: 'lane', station: 'shooting_goal' }, icon: 'lane', nameKey: 'lane.shooting_goal' },
-    { id: 'p_wall', area: 1, pos: { x: 15.0, z: -4.4 }, cost: 50, stars: 2, xp: 12, requires: ['p_cones'], unlock: { type: 'station', id: 'passing_wall' }, icon: 'wall', nameKey: 'station.passing_wall', major: true },
+    // the first buys after the cones wait for the Team Bus: their pads lie on the way between the drills, and walking
+    // over one took the cash being saved for the first match (DECISIONS §101)
+    { id: 'p_chairs2', area: 1, pos: { x: -14.4, z: -4.05 }, cost: 30, stars: 1, xp: 8, requires: ['p_match'], unlock: { type: 'object', id: 'chairs_2' }, icon: 'chair', nameKey: 'obj.chairs' },
+    { id: 'p_goal_l2', area: 1, pos: { x: 2.0, z: -6.4 }, cost: 40, stars: 1, xp: 8, requires: ['p_match'], unlock: { type: 'lane', station: 'shooting_goal' }, icon: 'lane', nameKey: 'lane.shooting_goal' },
+    { id: 'p_wall', area: 1, pos: { x: 15.0, z: -4.4 }, cost: 50, stars: 2, xp: 12, requires: ['p_match'], unlock: { type: 'station', id: 'passing_wall' }, icon: 'wall', nameKey: 'station.passing_wall', major: true },
     { id: 'p_cones_l2', area: 1, pos: { x: 7.3, z: -4.6 }, cost: 55, stars: 1, xp: 8, requires: ['p_wall'], unlock: { type: 'lane', station: 'dribble_cones' }, icon: 'lane', nameKey: 'lane.dribble_cones' },
     { id: 'p_ballboy', area: 1, pos: { x: 5.5, z: 3.0 }, cost: 190, stars: 2, xp: 14, requires: ['p_bench', 'p_cones_l2'], unlock: { type: 'staff', id: 'ball_boy' }, icon: 'staff', nameKey: 'staff.ball_boy', major: true },
     { id: 'p_ballboy2', area: 1, pos: { x: 7.1, z: 2.2 }, cost: 150, stars: 1, xp: 10, requires: ['p_ballboy'], unlock: { type: 'staff', id: 'ball_boy_2' }, icon: 'staff', nameKey: 'staff.ball_boy_2' },
@@ -306,7 +308,7 @@ export const AREA1: AreaDef = {
     { id: 'p_asst_wall', area: 1, pos: { x: 15.9, z: -7.0 }, cost: 460, stars: 1, xp: 12, requires: ['p_wall_l2', 'p_asst_cones'], unlock: { type: 'staff', id: 'assistant:passing_wall' }, icon: 'whistle', nameKey: 'staff.assistant_wall' },
     { id: 'p_asst_track', area: 1, pos: { x: -13.6, z: 8.8 }, cost: 560, stars: 1, xp: 12, requires: ['p_track_l2', 'p_asst_wall'], unlock: { type: 'staff', id: 'assistant:sprint_track' }, icon: 'whistle', nameKey: 'staff.assistant_track' },
     { id: 'p_accountant', area: 1, pos: { x: -9.0, z: 5.7 }, cost: 900, stars: 2, xp: 20, requires: ['p_reception', 'p_shelter'], unlock: { type: 'staff', id: 'accountant' }, icon: 'cash', nameKey: 'staff.accountant', major: true },
-    { id: 'p_bench', area: 1, pos: { x: 3.4, z: -0.1 }, cost: 45, stars: 1, xp: 8, requires: ['p_cones'], unlock: { type: 'object', id: 'bench' }, icon: 'bench', nameKey: 'obj.bench' },
+    { id: 'p_bench', area: 1, pos: { x: 3.4, z: -0.1 }, cost: 45, stars: 1, xp: 8, requires: ['p_match'], unlock: { type: 'object', id: 'bench' }, icon: 'bench', nameKey: 'obj.bench' },
     { id: 'p_sprint', area: 1, pos: { x: 2.9, z: 10.45 }, cost: 140, stars: 2, xp: 12, requires: ['p_ballboy'], unlock: { type: 'station', id: 'sprint_track' }, icon: 'track', nameKey: 'station.sprint_track', major: true },
     { id: 'p_flags', area: 1, pos: { x: 5.9, z: 9.8 }, cost: 75, stars: 1, xp: 8, requires: ['p_wall'], unlock: { type: 'object', id: 'flags' }, icon: 'flag', nameKey: 'obj.flags' },
     { id: 'p_wall_l2', area: 1, pos: { x: 11.4, z: -5.6 }, cost: 180, stars: 1, xp: 8, requires: ['p_sprint'], unlock: { type: 'lane', station: 'passing_wall' }, icon: 'lane', nameKey: 'lane.passing_wall' },

@@ -165,6 +165,8 @@ export const BALANCE = {
     shareMin: 0.25,
     shareMax: 0.8,
     reward: { win: 120, draw: 50, loss: 20 },
+    /** The very first match pays a little less: it now comes in the first minute or two, before anything else to buy (DECISIONS §101). */
+    firstWinCash: 100,
     /** Cash multiplier per division (index 0 = bottom). */
     divisionMult: [1, 1.6, 2.4, 3.4, 4.8],
     points: { win: 3, draw: 1, loss: 0 },
@@ -284,6 +286,15 @@ export const BALANCE = {
     lostRefreshSec: 8,
     /** Opening line: an "earn towards the next build" hint stays at least this long before a better one replaces it (s). */
     earnHoldSec: 1.5,
+  },
+  /** Work deferred until after the first frame (time to first frame, GDD §2). */
+  boot: {
+    /** Wait this long (ms) after the world is built before rendering the rest of the icon atlas. */
+    iconAtlasDelayMs: 1500,
+    /** Longest wait (ms) for an idle slice before the next deferred job runs anyway. */
+    idleTimeoutMs: 400,
+    /** Waits (ms) before trying a failed Area 1 download again; the last one repeats until it works. */
+    assetRetryMs: [300, 1000, 2500, 5000] as [number, ...number[]],
   },
   camera: {
     /** Visible world width (m) at the focus point at the base view: portrait → landscape. */

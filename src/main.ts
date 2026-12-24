@@ -49,6 +49,10 @@ async function boot(): Promise<void> {
   // boot: our JS is downloaded and running (ms since the page started); held until the platform can send it
   const sinceStart = (): number => Math.round(performance.now() - (window.__wkBootT0 ?? 0));
   analytics.track('boot', { ms: sinceStart() });
+  // Area 1 assets download while the platform SDK starts up (the HTML already preloads the files)
+  // a failed download is tried again until it works: one lost file used to leave the player on the loading bar for good
+  const assetsP = loadArea1Assets(undefined, (file) => analytics.once('asset_retry', { file }));
+  assetsP.catch(() => undefined); // awaited below; this only keeps an early failure from being reported as unhandled
   const platform: Platform = await createPlatform();
   // always through the platform: it holds events while a late SDK may still arrive, and drops them on the mock
   analytics.setSink((e, p) => platform.track(e, p));
@@ -104,8 +108,8 @@ async function boot(): Promise<void> {
     }
   };
 
-  // Area 1 assets (characters + props) load before gameplayStart; the boot bar shows only if this takes > 1 s
-  const assets = await loadArea1Assets();
+  // Area 1 assets (characters + props) are ready before gameplayStart; the boot bar shows only if this takes > 1 s
+  const assets = await assetsP;
   const vignette = document.createElement('div');
   vignette.className = 'vignette';
   gameEl.insertBefore(vignette, inputLayer);

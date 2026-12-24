@@ -41,7 +41,7 @@ function prompts(sim: Sim): void {
 }
 
 describe('guide: one straight opening line, then hidden', () => {
-  it('the first match comes right after the Waiting Bench, before the other Sunday Park builds', () => {
+  it('the first match comes right after the Dribble Cones, before the other Sunday Park builds', () => {
     const sim = new Sim(createInitialState(AREA1, 777));
     const order: string[] = [];
     sim.events.on('tutorialStep', (e) => {
@@ -53,13 +53,41 @@ describe('guide: one straight opening line, then hidden', () => {
       if (firstMatchAt < 0 && sim.state.records.matches > 0) firstMatchAt = sim.state.time;
     });
     const at = (id: string): number => order.indexOf(id);
-    expect(at('chairs'), order.join(' → ')).toBeGreaterThanOrEqual(0);
-    expect(at('bus')).toBe(at('chairs') + 1);
+    expect(at('cones'), order.join(' → ')).toBeGreaterThanOrEqual(0);
+    // (the first graduate may cut in between)
+    expect(at('bus')).toBe(at('graduate') === at('cones') + 1 ? at('cones') + 2 : at('cones') + 1);
     expect(at('match')).toBe(at('bus') + 1);
-    for (const later of ['lane', 'bench', 'wall', 'lane2']) expect(at(later), later).toBeGreaterThan(at('match'));
-    // a guided player reaches the first match within ~2 minutes of play (0.7.6: after five more builds)
+    for (const later of ['chairs', 'lane', 'bench', 'wall', 'lane2']) expect(at(later), later).toBeGreaterThan(at('match'));
     expect(firstMatchAt).toBeGreaterThan(0);
-    expect(firstMatchAt).toBeLessThan(150);
+    expect(firstMatchAt).toBeLessThan(60);
+  });
+
+  it('no other pad can take the cash being saved for the Team Bus', () => {
+    const sim = new Sim(createInitialState(AREA1, 9));
+    for (const id of ['p_crate', 'p_goal', 'p_cones']) sim.unlockPad(sim.world.pads.get(id)!);
+    expect(sim.visiblePads().map((p) => p.id)).toEqual(['p_match']);
+    sim.unlockPad(sim.world.pads.get('p_match')!);
+    expect(sim.visiblePads().map((p) => p.id)).toEqual(expect.arrayContaining(['p_chairs2', 'p_goal_l2', 'p_bench', 'p_wall']));
+  });
+
+  it.each(['starter_a', 'starter_b'])('with only %s picked up, the guide points at the other starter pile instead of "Save up"', (first) => {
+    const sim = new Sim(createInitialState(AREA1, 9));
+    const s = sim.state;
+    const other = first === 'starter_a' ? 'starter_b' : 'starter_a';
+    // that pile's cash is in the player's pocket, the other one still lies on the grass
+    s.cash = sim.pile(first)!.amount;
+    s.flags.firstCash = true;
+    s.piles.splice(s.piles.findIndex((p) => p.id === first), 1);
+    s.coach.x = s.coach.px = 5.5;
+    s.coach.z = s.coach.pz = 5;
+    s.cash -= sim.world.pads.get('p_crate')!.cost;
+    sim.unlockPad(sim.world.pads.get('p_crate')!);
+    sim.tick(STEP);
+    expect(sim.canAfford(sim.world.pads.get('p_goal')!)).toBe(false);
+    expect(sim.guide.objective?.targetId).toBe(other);
+    // …and following it gets the Shooting Goal built
+    play(sim, 20);
+    expect(s.pads.p_goal?.done).toBe(true);
   });
 
   it('walks the Sunday Park core loop in order without jumping around', () => {

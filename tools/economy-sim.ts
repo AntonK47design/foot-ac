@@ -125,7 +125,8 @@ function spread(label: string, eff: number, lim: { mid: [number, number]; late: 
   }
   return ok;
 }
-allOk = spread('focused bot', 1, { mid: [60, 75], late: [90, 110], end: [110, 125], auto: [135, 240, 240] }) && allOk;
+// (the first match right after the cones brings the Ball Boy forward a little: floor 2:00, was 2:15, DECISIONS §101)
+allOk = spread('focused bot', 1, { mid: [60, 75], late: [90, 110], end: [110, 125], auto: [120, 240, 240] }) && allOk;
 allOk = spread('distracted bot (70%)', 0.7, { mid: [90, 120], late: [120, 140], end: [120, 140], auto: [135, 300, 300] }) && allOk;
 console.log(allOk ? '\nSIM OK' : '\nSIM FAILED');
 process.exit(allOk ? 0 : 1);

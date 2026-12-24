@@ -70,6 +70,15 @@ test.describe('desktop', () => {
     expect(log2.filter((m) => m === 'gameplayStart').length).toBe(2);
   });
 
+  test('a model download that fails twice is tried again and the game still starts', async ({ page }) => {
+    let failed = 0;
+    await page.route('**/characters/male-b*.glb', (r) => (failed < 2 ? (failed++, r.abort()) : r.continue()));
+    await page.goto('/');
+    await waitForGameplay(page);
+    expect(failed).toBe(2);
+    await expect(page.locator('#boot')).toHaveCount(0);
+  });
+
   test('office transfer choice, squad and a full match with a Power Shot', async ({ page }) => {
     test.setTimeout(150_000);
     const errors = attachConsole(page);

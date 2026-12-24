@@ -102,7 +102,7 @@ describe('sim basics', () => {
   it('two ball boys split the baskets and keep stations supplied', () => {
     const sim = new Sim(createInitialState(undefined, 3));
     const s = sim.state;
-    const order = ['p_crate', 'p_goal', 'p_cones', 'p_bench', 'p_wall', 'p_cones_l2', 'p_ballboy', 'p_ballboy2'];
+    const order = ['p_crate', 'p_goal', 'p_cones', 'p_match', 'p_bench', 'p_wall', 'p_cones_l2', 'p_ballboy', 'p_ballboy2'];
     for (const id of order) {
       const pad = sim.world.pads.get(id)!;
       s.cash += pad.cost;

@@ -135,13 +135,13 @@ export function runBot(opts: BotOptions): BotReport {
     }
     sim.tick(STEP);
     // podium / kick-off prompts (the UI panels in the real game)
-    // every seated graduate gets a decision (the panel shows them one after another): sell for cash until
-    // there is a team bus, then build the squad, then only upgrade it
+    // every seated graduate gets a decision (the panel shows them one after another): sell the first one (cash is short
+    // and the office step offers the sale), then with a team bus build the squad, then only upgrade it
     for (let g = sim.prompt === 'podium' ? sim.podiumGraduate() : undefined; g; g = sim.podiumGraduate()) {
       const weakest = sim.weakestSquadPlayer();
       const pitch = !!sim.state.built[sim.area.matchPitch.objectId];
       const promote =
-        pitch && (sim.state.squad.length < sim.squadSize() || (weakest !== undefined && sim.ovr(g) > computeOvr(weakest.position, weakest.stats) + 2));
+        pitch && sim.state.records.sold >= 1 && (sim.state.squad.length < sim.squadSize() || (weakest !== undefined && sim.ovr(g) > computeOvr(weakest.position, weakest.stats) + 2));
       sim.decideGraduate(promote ? 'promote' : 'sell');
       sim.prompt = 'podium';
       mark(promote ? 'firstPromotion' : 'firstSale', promote ? 'first graduate promoted' : 'first transfer sale');

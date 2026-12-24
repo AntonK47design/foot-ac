@@ -1622,6 +1622,7 @@ export class Sim {
     const m = this.match;
     if (!m) return null;
     const r = finishMatch(this.rng, m, s.league, s.squad);
+    if (s.records.matches === 0 && r.outcome === 'win') r.cash = BALANCE.match.firstWinCash;
     r.cash = Math.round(r.cash * this.upMult('academy_matchday', 1) * this.matchCashMult());
     this.match = null;
     this.addCash(r.cash);

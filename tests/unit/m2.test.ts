@@ -202,4 +202,23 @@ describe('M2: save', () => {
     expect(r.blob?.game.league.table).toHaveLength(6);
     expect(r.blob?.game.records.bestSale).toBe(0);
   });
+
+  it('a win in the very first match pays its own, smaller prize; later wins pay the normal one', () => {
+    const sim = new Sim(createInitialState(undefined, 5));
+    for (const id of ['p_crate', 'p_goal', 'p_cones', 'p_match']) sim.unlockPad(sim.world.pads.get(id)!);
+    const winCash = (): number => {
+      for (;;) {
+        sim.state.matchNextAt = 0;
+        const m = sim.startMatch();
+        m.chances.forEach((_, i) => sim.resolveMatchChance(i, 1));
+        const first = sim.state.records.matches === 0;
+        const r = sim.finishCurrentMatch()!;
+        if (r.outcome === 'win') return r.cash;
+        if (first) sim.state.records.matches = 0;
+      }
+    };
+    expect(winCash()).toBe(BALANCE.match.firstWinCash);
+    sim.state.league.division = 0;
+    expect(winCash()).toBe(BALANCE.match.reward.win);
+  });
 });

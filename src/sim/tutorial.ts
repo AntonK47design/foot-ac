@@ -50,8 +50,9 @@ const build = (id: string, padId: string, key?: string): TutorialStep => ({
 export const TUTORIAL: TutorialStep[] = [
   // ── Sunday Park: the core loop (first minute)
   { id: 'cash', core: true, done: (s) => !!s.state.flags.firstCash, objective: (s) => pileObjective(s, 'starter_a') ?? pileObjective(s, 'starter_b') },
-  { id: 'crate', core: true, done: (s) => padDone(s, 'p_crate'), objective: (s) => padObjective(s, 'p_crate') },
-  { id: 'goal', core: true, done: (s) => padDone(s, 'p_goal'), objective: (s) => padObjective(s, 'p_goal') },
+  // (with only one of the two starter piles picked up, these point at the other instead of "Save up" forever)
+  { id: 'crate', core: true, done: (s) => padDone(s, 'p_crate'), objective: (s) => routePadObjective(s, 'p_crate') },
+  { id: 'goal', core: true, done: (s) => padDone(s, 'p_goal'), objective: (s) => routePadObjective(s, 'p_goal') },
   { id: 'sign', core: true, done: (s) => s.state.stats.signed > 0, objective: (s) => deskObjective(s) },
   { id: 'grab', core: true, done: (s) => s.state.coach.carry > 0 || !!s.state.flags.firstDelivery, objective: (s) => ballObjective(s, 'shooting_goal') },
   { id: 'bring', core: true, done: (s) => !!s.state.flags.firstDelivery, objective: (s) => ballObjective(s, 'shooting_goal') },
@@ -71,9 +72,8 @@ export const TUTORIAL: TutorialStep[] = [
     objective: (s) => officeObjective(s, 'tut.graduate', s.podiumGraduate()),
   },
   // ── Sunday Park: grow the academy, one build at a time
-  build('chairs', 'p_chairs2', 'tut.chairs'),
-  // the first match comes right after the Waiting Bench (DECISIONS §94): 0.7.x lost ~3 in 10 new players between the
-  // bench and a match that sat five builds further down the line
+  // the first match comes right after the cones (DECISIONS §101): a third of the players who built them left before the
+  // Waiting Bench at the far end of the park, which used to come first
   build('bus', 'p_match', 'tut.bus'),
   {
     id: 'match',
@@ -84,6 +84,7 @@ export const TUTORIAL: TutorialStep[] = [
       return { key: 'tut.match', icon: 'pitch', x: K.x, z: K.z, targetId: 'kickoff', radius: BALANCE.match.kickoffRadius };
     },
   },
+  build('chairs', 'p_chairs2', 'tut.chairs'),
   build('lane', 'p_goal_l2', 'tut.lane'),
   build('bench', 'p_bench'),
   build('wall', 'p_wall', 'tut.wall'),

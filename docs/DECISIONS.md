@@ -504,3 +504,36 @@ Decisions made within the GDD where the spec left room. Newest at the bottom.
 ## 100. 0.7.10 = 0.7.9 with a new version number
 
 - 0.7.9 was submitted for review on Dec 20, but the console offered the update only for Playgama and Lagged, not YouTube. 0.7.10 is the same build with `BUILD` raised, so it can be submitted again.
+
+## 101. 0.7.11: first match right after the cones, starter cash trap, download retries, faster first frame
+
+- **Why:** Playgama telemetry for Dec 20–24 (new players, by last tutorial step reached). On 0.7.8, 24 % left right after the Dribble Cones, the largest exit. Real players built the Team Bus at a median of 216 s, a guided bot at about 60 s, and 88 % of those who reached the first match had bought Shooting Lane 2 before it.
+- **First match right after the cones** (replaces §94's order):
+  - The line is now Cones → Team Bus → first match → Waiting Bench → Shooting Lane 2 → Team Bench → Passing Wall → Cone Lane 2 → Ball Boy. The Waiting Bench is at the far left of the park, the Team Bus at the far right.
+  - The pads of the Waiting Bench, Shooting Lane 2, Team Bench and Passing Wall appear once the Team Bus is built. They lie between the drills, and a pad takes cash after 0.12 s: a bot that only followed the guide lost $38–45 to the Team Bench while saving $85 for the bus. They are hidden rather than inactive, because a pad that ignores the player looks broken.
+  - Old saves keep what they have built. One that has no Team Bus yet sees those four pads again after building it.
+  - Step count (16) and `tut_*` names are unchanged, so the funnel stays comparable by `build_version`.
+- **Economy around it:** with the bus first, its $85 no longer breaks up the saving for the Ball Boy. The sim's "max purchase gap" check failed on one of its three seeds, so 25–33 seeds per setting were compared.
+  - A first-match **win** pays $100 (`match.firstWinCash`), later wins $120 as before. The full prize started a four-pad spree followed by a long wait.
+  - The economy bot sells its first graduate even though it already has a team bus. It used to promote everyone once the bus was there. In 0.7.10 it sold one or two before the bus in 38 of 40 runs, so this keeps the model the same.
+  - Runs over the gap limit: 0.7.10 6 of 50, now 5 of 50. Median longest gap: 31 → 28 s (focused), 34 → 32 s (distracted).
+  - The Ball Boy now comes at a median of 2:07 for the focused bot (was about 2:20). The sim's floor for it is 2:00 (was 2:15).
+- **Starter cash trap (bug):** with only one of the two starter piles picked up, the Shooting Goal wasn't affordable and the guide said "Save up" forever, with no income. The crate and goal steps now use the "how to earn the rest" hint, which points at the other pile.
+- **Failed downloads (bug):** one failed Area 1 file left the player on the loading bar for good (33 Xiaomi players in five days). `retryUntilDone` tries each file again after 0.3, 1, 2.5 and then every 5 s (`BALANCE.boot.assetRetryMs`). `asset_retry` {file} is sent once per session, so we can see how often it saves a session.
+- **Faster first frame:** ported from `claude/magical-sagan-4byja1`, which was never merged:
+  - `Batch.bake` copies arrays from a per-source template instead of rebuilding three's shape geometries (620 rounded boxes at boot);
+  - only the coach portrait renders before the first frame, the rest of the icon atlas in idle slices afterwards;
+  - Area 1 models are preloaded from `index.html` and start downloading before the platform SDK is awaited.
+  - Measured there on mobile (Fast 4G, 4× CPU, 1.5 s Bridge init): 8.3 → 5.9 s. Not measured again on this build.
+- **Result (guided bot, 4 seeds):**
+
+  | | 0.7.10 | 0.7.11 |
+  |---|---|---|
+  | Cones → Team Bus, perfect player | 44–50 s | 27 s |
+  | Cones → Team Bus, distracted (45 %) | 81 s | 41–42 s |
+  | Guide target changes on the way, perfect / distracted | 20–23 / 17 | 12–13 / 11 |
+  | Ball Boy (end of the line), perfect player | 91–113 s | 104–113 s |
+
+- **What to watch by `build_version`:** cones → bus (0.7.8: about half), crate → goal (8 % never built it), `minute_3`, `first_frame` ms, `asset_retry`.
+- **Tests:** new unit tests for the pad order, both starter piles, the retry helper and the first-win prize, and an e2e test where a model download fails twice. check, test, sim and size pass. e2e on desktop: 6 failures, the same 6 as 0.7.10 run side by side on the same machine.
+- **Build:** `BUILD` 0.7.11. To reach YouTube, submit it for review in the console (§91).
